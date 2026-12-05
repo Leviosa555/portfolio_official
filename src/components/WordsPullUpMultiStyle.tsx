@@ -40,7 +40,7 @@ export const WordsPullUpMultiStyle: React.FC<WordsPullUpMultiStyleProps> = ({ se
   };
 
   const wordVariants = {
-    hidden: { y: "40px", opacity: 0 },
+    hidden: { y: "110%", opacity: 0 },
     visible: {
       y: 0,
       opacity: 1,
@@ -60,7 +60,7 @@ export const WordsPullUpMultiStyle: React.FC<WordsPullUpMultiStyleProps> = ({ se
       className={`inline-flex flex-wrap justify-center ${className}`}
     >
       {allWords.map((item, index) => (
-        <span key={index} className="inline-block overflow-hidden mr-[0.25em] last:mr-0 py-1">
+        <span key={index} className="inline-block overflow-hidden mr-[0.25em] last:mr-0 pt-[0.06em] pb-[0.24em] -mt-[0.06em] -mb-[0.24em]">
           <motion.span
             variants={wordVariants}
             className={`inline-block ${item.className}`}

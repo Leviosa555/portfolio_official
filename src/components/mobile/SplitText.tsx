@@ -59,7 +59,7 @@ export function SplitText({
                 <span
                   key={`${char}-${i}`}
                   aria-hidden
-                  className="inline-block overflow-hidden align-bottom"
+                  className="inline-block overflow-hidden align-bottom pt-[0.06em] pb-[0.24em] -mt-[0.06em] -mb-[0.24em]"
                   style={{ lineHeight: 1.25 }}
                 >
                   <motion.span

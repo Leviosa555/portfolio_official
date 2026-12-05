@@ -423,8 +423,11 @@ export const Expertise: React.FC = () => {
       ref={containerRef}
       className="bg-black pt-24 pb-32 px-6 md:px-12 w-full relative overflow-hidden font-sans bg-[linear-gradient(to_right,rgba(222,219,200,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(222,219,200,0.02)_1px,transparent_1px)] bg-[size:80px_80px] border-t border-white/5 select-none"
     >
-      {/* Decorative background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[140px] pointer-events-none z-0" />
+      {/* Decorative background glow (pure radial-gradient, zero GPU blur pass) */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] rounded-full pointer-events-none z-0"
+        style={{ background: "radial-gradient(circle, rgba(222, 219, 200, 0.05) 0%, transparent 70%)" }}
+      />
 
       <div className="max-w-6xl mx-auto relative z-10">
         
@@ -565,16 +568,16 @@ const AnimatedStepRow: React.FC<AnimatedStepRowProps> = ({
     offset: ["end end", "start start"]
   });
 
-  // Smooth the scroll target input for fluid transitions
+  // Crisp spring tracking (lightweight so it doesn't fight Lenis smoothing)
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 26,
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001
   });
 
-  // Calculate segment drawing values based on smoothed scroll triggers
-  const height = useTransform(smoothProgress, [0, 0.05, 0.35], ["0%", "0%", "100%"]);
-  const width = useTransform(smoothProgress, [0, 0.35, 0.45], ["0%", "0%", "50%"]);
+  // GPU-composited scale values (zero layout/reflow vs height/width percentage animations)
+  const scaleY = useTransform(smoothProgress, [0, 0.05, 0.35], [0, 0, 1]);
+  const scaleX = useTransform(smoothProgress, [0, 0.35, 0.45], [0, 0, 1]);
   const opacityTop = useTransform(smoothProgress, [0, 0.02], [0, 1]);
   const opacityBottom = useTransform(smoothProgress, [0, 0.33, 0.35], [0, 0, 1]);
 
@@ -616,8 +619,10 @@ const AnimatedStepRow: React.FC<AnimatedStepRowProps> = ({
             top: 0,
             left: rowLineOffset,
             width: lineWidth,
+            height: "100%",
             backgroundColor: accentColor,
-            height,
+            scaleY,
+            transformOrigin: "top",
             borderRadius: `${isFirst && !showDots ? lineWidth / 2 : 0}px ${isFirst && !showDots ? lineWidth / 2 : 0}px ${isLast && !showDots ? lineWidth / 2 : 0}px ${isLast && !showDots ? lineWidth / 2 : 0}px`,
             willChange: "transform"
           }}
@@ -869,8 +874,11 @@ const AnimatedStepRow: React.FC<AnimatedStepRowProps> = ({
         <motion.div
           style={{
             width: "100%",
-            height,
-            backgroundColor: accentColor
+            height: "100%",
+            scaleY,
+            transformOrigin: "top",
+            backgroundColor: accentColor,
+            willChange: "transform"
           }}
         />
       </div>
@@ -884,8 +892,10 @@ const AnimatedStepRow: React.FC<AnimatedStepRowProps> = ({
             left: reversed ? "auto" : 0,
             right: reversed ? "50%" : "auto",
             height: lineWidth,
+            width: "50%",
+            scaleX,
+            transformOrigin: reversed ? "right" : "left",
             backgroundColor: accentColor,
-            width,
             willChange: "transform",
             zIndex: 2
           }}

@@ -22,11 +22,12 @@ export const WarpSpeed: React.FC<WarpSpeedProps> = ({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let isIntersecting = true;
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let lastTime = performance.now();
 
     // Set up star positions
     const stars = Array.from({ length: starCount }, () => ({
@@ -48,19 +49,20 @@ export const WarpSpeed: React.FC<WarpSpeedProps> = ({
 
     updateDimensions();
 
-    const renderFrame = () => {
+    const renderFrame = (dtScale: number) => {
       if (width === 0 || height === 0) return;
 
-      ctx.save();
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
       const cx = width / 2;
       const cy = height / 2;
+      ctx.strokeStyle = starColor;
 
-      stars.forEach((star) => {
-        // Move star forward
-        star.z -= 0.005 * speed;
+      for (let i = 0; i < stars.length; i++) {
+        const star = stars[i];
+        // Delta-time normalized motion (consistent across 60Hz, 120Hz, 144Hz)
+        star.z -= 0.005 * speed * dtScale;
         if (star.z <= 0) {
           star.z = 1;
           star.x = (Math.random() - 0.5) * 2;
@@ -76,30 +78,29 @@ export const WarpSpeed: React.FC<WarpSpeedProps> = ({
         const ppy = star.y * prevK * cy + cy;
 
         if (px >= 0 && px <= width && py >= 0 && py <= height) {
-          const alpha = (1 - star.z) * 0.8;
-          ctx.strokeStyle = starColor;
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = (1 - star.z) * 0.8;
           ctx.lineWidth = Math.max(0.7, (1 - star.z) * 1.5);
           ctx.beginPath();
           ctx.moveTo(ppx, ppy);
           ctx.lineTo(px, py);
           ctx.stroke();
         }
-      });
-
-      ctx.restore();
+      }
+      ctx.globalAlpha = 1;
     };
 
     const handleResize = () => {
       updateDimensions();
-      renderFrame();
+      renderFrame(0);
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(canvas);
 
-    const draw = () => {
+    const draw = (now: number) => {
       if (!isIntersecting) return;
-      renderFrame();
+      const dt = Math.min(33.33, Math.max(0, now - lastTime));
+      lastTime = now;
+      renderFrame(dt / 16.667);
       animationFrameId = requestAnimationFrame(draw);
     };
 
@@ -109,6 +110,7 @@ export const WarpSpeed: React.FC<WarpSpeedProps> = ({
         const wasIntersecting = isIntersecting;
         isIntersecting = entry.isIntersecting;
         if (isIntersecting && !wasIntersecting) {
+          lastTime = performance.now();
           cancelAnimationFrame(animationFrameId);
           animationFrameId = requestAnimationFrame(draw);
         } else if (!isIntersecting) {
@@ -119,6 +121,7 @@ export const WarpSpeed: React.FC<WarpSpeedProps> = ({
     );
     intersectionObserver.observe(canvas);
 
+    lastTime = performance.now();
     animationFrameId = requestAnimationFrame(draw);
 
     return () => {

@@ -10,7 +10,6 @@ import { Internship } from './sections/Internship';
 import { Activities } from './sections/Activities';
 import { Contact } from './sections/Contact';
 import { MobilePortfolio } from './components/mobile/MobilePortfolio';
-import { DirectionalCursor } from './components/DirectionalCursor';
 import { useIsDesktop } from './hooks/useMediaQuery';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -30,11 +29,12 @@ function App() {
     if (!mountSections || !isDesktop) return;
 
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
+      wheelMultiplier: 1,
     });
 
     lenisRef.current = lenis;
@@ -92,7 +92,6 @@ function App() {
           ) : (
             /* Desktop Layout (screen width >= 1024px) */
             <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden transition-colors duration-400">
-              <DirectionalCursor />
               {!loading && <Navbar />}
               {/* Cinematic desktop layout */}
               <Hero isExiting={isExiting} isLoaded={!loading} />

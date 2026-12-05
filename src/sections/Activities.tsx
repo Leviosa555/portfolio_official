@@ -126,7 +126,7 @@ export const Activities: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => toggle(idx)}
-                    className="w-full text-left p-5 rounded-2xl border transition-all duration-500 flex justify-between items-center bg-[#101010]/95 hover:bg-[#151515] backdrop-blur-md"
+                    className="w-full text-left p-5 rounded-2xl border transition-all duration-500 flex justify-between items-center bg-[#101010]/95 hover:bg-[#151515]"
                     style={{
                       borderColor: 'var(--border-color)',
                       borderBottomLeftRadius: isOpen ? 0 : 16,
@@ -151,7 +151,7 @@ export const Activities: React.FC = () => {
                         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="p-6 bg-muted/65 backdrop-blur-sm border-x border-b border-foreground/5 rounded-b-2xl relative">
+                        <div className="p-6 bg-muted/65 border-x border-b border-foreground/5 rounded-b-2xl relative">
                           {/* Inner gold shimmer line */}
                           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
                           

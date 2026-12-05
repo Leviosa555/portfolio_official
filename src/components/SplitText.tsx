@@ -55,7 +55,7 @@ export function SplitText({
       {text.split(" ").map((word, i) => (
         <span
           key={`${word}-${i}`}
-          className="inline-block overflow-hidden align-bottom pr-[0.25em]"
+          className="inline-block overflow-hidden align-bottom pr-[0.25em] pt-[0.06em] pb-[0.24em] -mt-[0.06em] -mb-[0.24em]"
         >
           <span data-word className="inline-block will-change-transform">
             {word}

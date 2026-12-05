@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 
 interface MagnetProps {
   children: React.ReactNode;
@@ -11,52 +11,68 @@ export const Magnet: React.FC<MagnetProps> = ({
   children,
   strength = 4,
   padding = 50,
-  className = ''
+  className = '',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [transform, setTransform] = useState('translate3d(0px, 0px, 0px)');
-  const [transition, setTransition] = useState('none');
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
+    let rafId = 0;
+    let isActive = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const update = () => {
+      rafId = 0;
       const rect = element.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      
-      const distanceX = e.clientX - centerX;
-      const distanceY = e.clientY - centerY;
-      
-      const isWithinActiveZone = 
-        e.clientX >= rect.left - padding &&
-        e.clientX <= rect.right + padding &&
-        e.clientY >= rect.top - padding &&
-        e.clientY <= rect.bottom + padding;
+      const isWithinActiveZone =
+        lastX >= rect.left - padding &&
+        lastX <= rect.right + padding &&
+        lastY >= rect.top - padding &&
+        lastY <= rect.bottom + padding;
 
       if (isWithinActiveZone) {
-        const targetX = distanceX / strength;
-        const targetY = distanceY / strength;
-        setTransition('transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)'); // ease-out behavior
-        setTransform(`translate3d(${targetX}px, ${targetY}px, 0px)`);
-      } else {
-        setTransition('transform 0.6s cubic-bezier(0.445, 0.05, 0.55, 0.95)'); // ease-in-out behavior
-        setTransform('translate3d(0px, 0px, 0px)');
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const targetX = (lastX - centerX) / strength;
+        const targetY = (lastY - centerY) / strength;
+        if (!isActive) {
+          element.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+          isActive = true;
+        }
+        element.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0px)`;
+      } else if (isActive) {
+        isActive = false;
+        element.style.transition = 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+        element.style.transform = 'translate3d(0px, 0px, 0px)';
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!rafId) {
+        rafId = requestAnimationFrame(update);
       }
     };
 
     const handleMouseLeave = () => {
-      setTransition('transform 0.6s cubic-bezier(0.445, 0.05, 0.55, 0.95)'); // ease-in-out behavior
-      setTransform('translate3d(0px, 0px, 0px)');
+      if (isActive) {
+        isActive = false;
+        element.style.transition = 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+        element.style.transform = 'translate3d(0px, 0px, 0px)';
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     element.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       element.removeEventListener('mouseleave', handleMouseLeave);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [strength, padding]);
 
@@ -65,10 +81,9 @@ export const Magnet: React.FC<MagnetProps> = ({
       ref={ref}
       className={className}
       style={{
-        transform,
-        transition,
+        transform: 'translate3d(0px, 0px, 0px)',
         willChange: 'transform',
-        display: 'inline-block'
+        display: 'inline-block',
       }}
     >
       {children}

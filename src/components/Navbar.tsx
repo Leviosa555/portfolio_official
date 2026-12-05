@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
+import {
+  applyThemeToDom,
+  getStoredTheme,
+  subscribeThemeChange,
+  triggerLiquidThemeTransition,
+  type ThemeMode,
+} from '../lib/liquidThemeTransition';
 
 export const Navbar: React.FC = () => {
   const leftItems = [
@@ -18,27 +25,19 @@ export const Navbar: React.FC = () => {
   const [visible, setVisible] = useState(true);
 
   // Initialize theme from localStorage or fallback to dark
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark') {
-        return saved;
-      }
-    }
-    return 'dark';
-  });
+  const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme());
 
   useEffect(() => {
-    localStorage.setItem('theme', theme);
-    if (theme === 'light') {
-      document.documentElement.classList.add('light');
-    } else {
-      document.documentElement.classList.remove('light');
-    }
-  }, [theme]);
+    applyThemeToDom(getStoredTheme());
+    return subscribeThemeChange(setTheme);
+  }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    triggerLiquidThemeTransition(next, {
+      event: e,
+      onCommitState: setTheme,
+    });
   };
 
   useEffect(() => {
@@ -104,7 +103,9 @@ export const Navbar: React.FC = () => {
 
         {/* Center Theme Toggle Button */}
         <motion.button
+          type="button"
           onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           whileHover={{ rotate: 15, scale: 1.12 }}
           whileTap={{ scale: 0.9 }}
           className="p-2 rounded-full hover:bg-primary/10 transition-colors flex items-center justify-center cursor-pointer select-none text-foreground border border-white/5 pointer-events-auto"

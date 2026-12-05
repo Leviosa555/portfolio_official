@@ -1,41 +1,37 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { motion } from 'framer-motion';
-
-const KEY = 'theme';
+import {
+  applyThemeToDom,
+  getStoredTheme,
+  subscribeThemeChange,
+  triggerLiquidThemeTransition,
+  type ThemeMode,
+} from '../../lib/liquidThemeTransition';
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(() => getStoredTheme() === 'dark');
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(KEY);
-    const isDark = stored ? stored === 'dark' : !document.documentElement.classList.contains('light');
-    setDark(isDark);
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-    }
+    const initial = getStoredTheme();
+    setDark(initial === 'dark');
+    applyThemeToDom(initial);
+    return subscribeThemeChange((nextTheme) => setDark(nextTheme === 'dark'));
   }, []);
 
-  const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    if (next) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-      localStorage.setItem(KEY, 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-      localStorage.setItem(KEY, 'light');
-    }
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: ThemeMode = dark ? 'light' : 'dark';
+    triggerLiquidThemeTransition(next, {
+      event: e,
+      originElement: buttonRef.current,
+      onCommitState: (nextTheme) => setDark(nextTheme === 'dark'),
+    });
   };
 
   return (
     <motion.button
+      ref={buttonRef}
       type="button"
       onClick={toggle}
       whileTap={{ scale: 0.92 }}

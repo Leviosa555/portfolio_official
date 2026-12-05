@@ -38,7 +38,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
-      className="group relative shrink-0 overflow-hidden rounded-3xl glass-strong flex flex-col w-[290px] h-[380px] sm:w-[350px] sm:h-[420px] md:w-[390px] md:h-[450px] lg:w-[420px] lg:h-[470px]"
+      className="group relative shrink-0 overflow-hidden rounded-3xl bg-[#101010]/95 border border-white/10 shadow-xl flex flex-col w-[290px] h-[380px] sm:w-[350px] sm:h-[420px] md:w-[390px] md:h-[450px] lg:w-[420px] lg:h-[470px]"
     >
       <div className="relative aspect-[16/10] overflow-hidden shrink-0">
         {project.image && (
@@ -55,7 +55,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {project.title}
           </span>
         </div>
-        <div className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-white/90 backdrop-blur">
+        <div className="absolute right-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-white/90">
           0{index + 1}
         </div>
       </div>
@@ -118,12 +118,13 @@ export function Projects() {
       const tween = gsap.to(trackEl, {
         x: () => `-${getDistance()}px`,
         ease: "none",
+        force3D: true,
         scrollTrigger: {
           trigger: wrapEl,
           start: "top top",
           end: () => `+=${getDistance()}`,
           pin: true,
-          scrub: 1,
+          scrub: true,
           invalidateOnRefresh: true,
           anticipatePin: 1,
         },
@@ -142,7 +143,7 @@ export function Projects() {
       <div ref={wrap} className="relative h-screen w-full overflow-hidden">
         <div className="pointer-events-none absolute inset-0 grid-bg opacity-20" aria-hidden />
 
-        <div ref={track} className="flex h-full w-max items-center gap-6 pl-6 pr-[10vw] sm:gap-8 sm:pl-10">
+        <div ref={track} className="flex h-full w-max items-center gap-6 pl-6 pr-[10vw] sm:gap-8 sm:pl-10 will-change-transform">
           {/* Intro panel */}
           <div className="flex h-full w-[80vw] shrink-0 flex-col justify-center sm:w-[60vw] md:w-[42vw]">
             <SectionEyebrow index="03" label="Projects" />

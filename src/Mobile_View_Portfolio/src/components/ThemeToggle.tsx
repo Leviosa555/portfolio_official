@@ -1,29 +1,36 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { motion } from "framer-motion";
-
-const KEY = "portfolio-theme";
+import {
+  applyThemeToDom,
+  getStoredTheme,
+  triggerLiquidThemeTransition,
+  type ThemeMode,
+} from "../lib/liquidThemeTransition";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   // Dark is the default theme.
   const [dark, setDark] = useState(true);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(KEY);
-    const isDark = stored ? stored === "dark" : true;
-    setDark(isDark);
-    document.documentElement.classList.toggle("dark", isDark);
+    const initial = getStoredTheme();
+    setDark(initial === "dark");
+    applyThemeToDom(initial);
   }, []);
 
-  const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem(KEY, next ? "dark" : "light");
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: ThemeMode = dark ? "light" : "dark";
+    triggerLiquidThemeTransition(next, {
+      event: e,
+      originElement: buttonRef.current,
+      onCommitState: (nextTheme) => setDark(nextTheme === "dark"),
+    });
   };
 
   return (
     <motion.button
+      ref={buttonRef}
       type="button"
       onClick={toggle}
       whileTap={{ scale: 0.92 }}

@@ -118,7 +118,7 @@ export const Hero: React.FC<{ isExiting?: boolean; isLoaded?: boolean }> = ({
             )}
           </AnimatePresence>
 
-          {/* Line 1: CYBER & AI */}
+          {/* Line 1: STATS & AI */}
           <div className="md:flex gap-8 items-center relative">
             <motion.p
               initial={{ opacity: 0, x: -20 }}
@@ -136,15 +136,17 @@ export const Hero: React.FC<{ isExiting?: boolean; isLoaded?: boolean }> = ({
             >
               <span className="relative inline-block pb-[0.05em]">
                 <span className="inline-flex">
-                  <span>CY</span>
-                  <span style={{ marginLeft: "0.06em" }}>BER</span>
+                  <span>STATS</span>
                 </span>
                 <motion.div
                   initial={{ scaleX: 0 }}
                   animate={isExiting ? { scaleX: 1 } : { scaleX: 0 }}
                   transition={{ duration: 2.2, delay: 1.6, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ transformOrigin: "right" }}
-                  className="absolute bottom-0 left-0 right-0 h-[3px] md:h-[4px] bg-[#E1E0CC] rounded-full"
+                  style={{
+                    transformOrigin: "right",
+                    backgroundColor: "var(--accent-blue)",
+                  }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px] md:h-[4px] rounded-full"
                 />
               </span>
               <span> & AI</span>

@@ -23,7 +23,7 @@ export const WordsPullUp: React.FC<WordsPullUpProps> = ({ text, className = "", 
   };
 
   const wordVariants = {
-    hidden: { y: "40px", opacity: 0 },
+    hidden: { y: "110%", opacity: 0 },
     visible: {
       y: 0,
       opacity: 1,
@@ -46,7 +46,7 @@ export const WordsPullUp: React.FC<WordsPullUpProps> = ({ text, className = "", 
         const isLastWord = wordIndex === words.length - 1;
         
         return (
-          <span key={wordIndex} className="inline-block overflow-hidden mr-[0.25em] last:mr-0 py-1">
+          <span key={wordIndex} className="inline-block overflow-hidden mr-[0.25em] last:mr-0 pt-[0.06em] pb-[0.24em] -mt-[0.06em] -mb-[0.24em]">
             <motion.span
               variants={wordVariants}
               className="inline-block relative"

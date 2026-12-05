@@ -91,36 +91,75 @@ export const Certificates: React.FC = () => {
     }
   ];
 
-  // Desktop Scroll Loop Effect
+  // Desktop Carousel Loop (subpixel GPU translate3d with smooth hover deceleration)
   useEffect(() => {
-    const scrollContainer = scrollRef.current;
-    if (!scrollContainer) return;
+    const track = scrollRef.current;
+    if (!track) return;
 
-    let animationFrameId: number;
-    const scrollSpeed = 0.55;
+    let animationFrameId = 0;
+    let isVisible = true;
+    let lastTime = performance.now();
+    let offset = 0;
+    const baseSpeedPxPerSec = 42;
+    let currentSpeed = baseSpeedPxPerSec;
 
-    const loop = () => {
-      if (scrollContainer) {
-        const shouldPause = isPausedRef.current && !isPageScrollingRef.current;
-        if (!shouldPause) {
-          scrollContainer.scrollLeft += scrollSpeed;
+    const getSetWidth = () =>
+      set1Ref.current?.getBoundingClientRect().width || certificates.length * 334;
+    let cachedSetWidth = getSetWidth();
 
-          const offsetWidth = set1Ref.current?.offsetWidth || (certificates.length * 334);
+    const resizeObserver = new ResizeObserver(() => {
+      const nextWidth = getSetWidth();
+      if (nextWidth > 0) cachedSetWidth = nextWidth;
+    });
+    if (set1Ref.current) {
+      resizeObserver.observe(set1Ref.current);
+    }
 
-          if (scrollContainer.scrollLeft >= offsetWidth) {
-            scrollContainer.scrollLeft -= offsetWidth;
-          } else if (scrollContainer.scrollLeft <= 0) {
-            scrollContainer.scrollLeft += offsetWidth;
-          }
+    const loop = (now: number) => {
+      if (!isVisible) return;
+      const dtSec = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const shouldPause = isPausedRef.current && !isPageScrollingRef.current;
+      const targetSpeed = shouldPause ? 0 : baseSpeedPxPerSec;
+      // Smoothly ease speed to 0 on hover and back up on leave
+      currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, dtSec * 8);
+
+      if (currentSpeed > 0.05 && cachedSetWidth > 0) {
+        offset += currentSpeed * dtSec;
+        if (offset >= cachedSetWidth) {
+          offset -= cachedSetWidth;
         }
+        track.style.transform = `translate3d(${-offset.toFixed(3)}px, 0, 0)`;
       }
+
       animationFrameId = requestAnimationFrame(loop);
     };
 
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        const nowVisible = entry.isIntersecting;
+        if (nowVisible && !isVisible) {
+          isVisible = true;
+          lastTime = performance.now();
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = requestAnimationFrame(loop);
+        } else if (!nowVisible && isVisible) {
+          isVisible = false;
+          cancelAnimationFrame(animationFrameId);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(track.parentElement || track);
+
+    lastTime = performance.now();
     animationFrameId = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
     };
   }, [certificates.length]);
 
@@ -179,10 +218,11 @@ export const Certificates: React.FC = () => {
           <div className="absolute right-0 top-0 bottom-0 w-28 edge-dissolve-right pointer-events-none z-20" />
 
           {/* Horizontal Auto-Scroller */}
-          <div
-            ref={scrollRef}
-            className="flex overflow-x-auto scrollbar-hide py-6 px-16 w-full select-none"
-          >
+          <div className="overflow-hidden py-6 w-full select-none">
+            <div
+              ref={scrollRef}
+              className="flex w-max will-change-transform"
+            >
             {/* Set 1 */}
             <div ref={set1Ref} className="flex gap-6 pr-6 shrink-0">
               {certificates.map((cert, index) => (
@@ -404,7 +444,7 @@ export const Certificates: React.FC = () => {
                 </div>
               ))}
             </div>
-
+          </div>
           </div>
 
           {/* Desktop Caption */}
